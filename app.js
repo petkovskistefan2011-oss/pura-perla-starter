@@ -232,7 +232,7 @@ function createCataloguePanel() {
   collectionLabel.htmlFor = "catalogue-collection";
   collectionLabel.textContent = "Колекција";
   collectionSelect.id = "catalogue-collection";
-  addSelectOption(collectionSelect, "all", "Сите колекции");
+  addSelectOption(collectionSelect, "all", "Сите");
   const collections = PRODUCTS
     .map(product => product.collection)
     .filter((collection, index, allCollections) => allCollections.indexOf(collection) === index);
