@@ -7,6 +7,7 @@ function start() {
   const heading = document.createElement("h1");
   const description = document.createElement("p");
   const button = document.createElement("button");
+  const catalogueButton = document.createElement("button");
 
   app.textContent = "";
   welcome.className = "welcome-screen";
@@ -16,10 +17,15 @@ function start() {
   button.type = "button";
   button.textContent = "Започни";
   button.addEventListener("click", showQuestion);
+  catalogueButton.className = "secondary-button catalogue-button";
+  catalogueButton.type = "button";
+  catalogueButton.textContent = "Каталог";
+  catalogueButton.addEventListener("click", showCatalogue);
 
   welcome.appendChild(heading);
   welcome.appendChild(description);
   welcome.appendChild(button);
+  welcome.appendChild(catalogueButton);
   app.appendChild(welcome);
 }
 
@@ -154,34 +160,7 @@ function showResult(currentAnswers) {
   screen.appendChild(description);
 
   routine.products.forEach(product => {
-    const card = document.createElement("article");
-    const name = document.createElement("h2");
-    const collection = document.createElement("p");
-    const price = document.createElement("p");
-    const link = document.createElement("a");
-
-    card.className = "product-card";
-    name.textContent = product.name;
-    collection.textContent = `Колекција: ${product.collection}`;
-    price.textContent = `ориентациона цена: ${product.price} ден.`;
-    link.href = product.url;
-    link.target = "_blank";
-    link.rel = "noopener";
-    link.textContent = "Види на puraperla.mk";
-
-    card.appendChild(name);
-    card.appendChild(collection);
-    card.appendChild(price);
-
-    if (!product.inStock) {
-      const stock = document.createElement("p");
-      stock.className = "stock-status";
-      stock.textContent = "Нема на залиха";
-      card.appendChild(stock);
-    }
-
-    card.appendChild(link);
-    productGrid.appendChild(card);
+    productGrid.appendChild(createProductCard(product));
   });
 
   screen.appendChild(productGrid);
@@ -204,6 +183,146 @@ function showResult(currentAnswers) {
   screen.appendChild(restartButton);
 
   app.appendChild(screen);
+}
+
+function createProductCard(product) {
+  const card = document.createElement("article");
+  const name = document.createElement("h2");
+  const collection = document.createElement("p");
+  const price = document.createElement("p");
+  const link = document.createElement("a");
+
+  card.className = "product-card";
+  name.textContent = product.name;
+  collection.textContent = `Колекција: ${product.collection}`;
+  price.textContent = `ориентациона цена: ${product.price} ден.`;
+  link.href = product.url;
+  link.target = "_blank";
+  link.rel = "noopener";
+  link.textContent = "Види на puraperla.mk";
+
+  card.appendChild(name);
+  card.appendChild(collection);
+  card.appendChild(price);
+
+  if (!product.inStock) {
+    const stock = document.createElement("p");
+    stock.className = "stock-status";
+    stock.textContent = "Нема на залиха";
+    card.appendChild(stock);
+  }
+
+  card.appendChild(link);
+  return card;
+}
+
+function showCatalogue() {
+  const app = document.getElementById("app");
+  const screen = document.createElement("section");
+  const heading = document.createElement("h1");
+  const controls = document.createElement("div");
+  const searchField = document.createElement("div");
+  const searchLabel = document.createElement("label");
+  const searchInput = document.createElement("input");
+  const collectionField = document.createElement("div");
+  const collectionLabel = document.createElement("label");
+  const collectionSelect = document.createElement("select");
+  const genderField = document.createElement("div");
+  const genderLabel = document.createElement("label");
+  const genderSelect = document.createElement("select");
+  const productGrid = document.createElement("div");
+  const backButton = document.createElement("button");
+
+  app.textContent = "";
+  screen.className = "catalogue-screen";
+  heading.textContent = "Каталог";
+  controls.className = "catalogue-controls";
+  searchField.className = "catalogue-field";
+  searchLabel.htmlFor = "catalogue-search";
+  searchLabel.textContent = "Пребарување по име";
+  searchInput.id = "catalogue-search";
+  searchInput.type = "search";
+  searchInput.placeholder = "Пребарај по име";
+  searchField.appendChild(searchLabel);
+  searchField.appendChild(searchInput);
+
+  collectionField.className = "catalogue-field";
+  collectionLabel.htmlFor = "catalogue-collection";
+  collectionLabel.textContent = "Колекција";
+  collectionSelect.id = "catalogue-collection";
+  addSelectOption(collectionSelect, "all", "Сите колекции");
+  const collections = PRODUCTS
+    .map(product => product.collection)
+    .filter((collection, index, allCollections) => allCollections.indexOf(collection) === index);
+  collections.forEach(collection => addSelectOption(collectionSelect, collection, collection));
+  collectionField.appendChild(collectionLabel);
+  collectionField.appendChild(collectionSelect);
+
+  genderField.className = "catalogue-field";
+  genderLabel.htmlFor = "catalogue-gender";
+  genderLabel.textContent = "Пол";
+  genderSelect.id = "catalogue-gender";
+  addSelectOption(genderSelect, "all", "Сите");
+  addSelectOption(genderSelect, "female", "Женски");
+  addSelectOption(genderSelect, "male", "Машки");
+  genderField.appendChild(genderLabel);
+  genderField.appendChild(genderSelect);
+
+  controls.appendChild(searchField);
+  controls.appendChild(collectionField);
+  controls.appendChild(genderField);
+  productGrid.className = "result-product-grid";
+  backButton.type = "button";
+  backButton.className = "secondary-button catalogue-back";
+  backButton.textContent = "Назад";
+  backButton.addEventListener("click", start);
+
+  const updateCatalogue = () => renderCatalogueProducts(
+    searchInput.value,
+    collectionSelect.value,
+    genderSelect.value,
+    productGrid
+  );
+  searchInput.addEventListener("input", updateCatalogue);
+  collectionSelect.addEventListener("change", updateCatalogue);
+  genderSelect.addEventListener("change", updateCatalogue);
+
+  screen.appendChild(heading);
+  screen.appendChild(controls);
+  screen.appendChild(productGrid);
+  screen.appendChild(backButton);
+  app.appendChild(screen);
+  updateCatalogue();
+}
+
+function addSelectOption(select, value, label) {
+  const option = document.createElement("option");
+  option.value = value;
+  option.textContent = label;
+  select.appendChild(option);
+}
+
+function renderCatalogueProducts(search, collection, gender, productGrid) {
+  const searchText = search.trim().toLowerCase();
+  const matchingProducts = PRODUCTS.filter(product => {
+    const matchesName = product.name.toLowerCase().includes(searchText);
+    const matchesCollection = collection === "all" || product.collection === collection;
+    const matchesGender = gender === "all" || product.gender === gender || product.gender === "any";
+    return matchesName && matchesCollection && matchesGender;
+  });
+
+  productGrid.textContent = "";
+  if (matchingProducts.length === 0) {
+    const emptyMessage = document.createElement("p");
+    emptyMessage.className = "catalogue-empty";
+    emptyMessage.textContent = "Нема производи";
+    productGrid.appendChild(emptyMessage);
+    return;
+  }
+
+  matchingProducts.forEach(product => {
+    productGrid.appendChild(createProductCard(product));
+  });
 }
 
 function resetAdvisor() {
