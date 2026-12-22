@@ -167,4 +167,63 @@ function showResult(currentAnswers) {
   app.appendChild(screen);
 }
 
+function getFlags(answers) {
+  const response = answers || {};
+  const problems = Array.isArray(response.problems) ? response.problems : [];
+  const blackheadsAnswered = response.blackheads !== undefined
+    && response.blackheads !== null
+    && response.blackheads !== "";
+  const acneAnswered = response.acne !== undefined
+    && response.acne !== null
+    && response.acne !== "";
+  const ageAnswered = response.age !== undefined
+    && response.age !== null
+    && response.age !== "";
+
+  return {
+    oily: response.skinType === "oily",
+    dry: response.skinType === "dry",
+    tight: response.afterWash === "tight" || response.afterWash === "partly-tight",
+    sensitive: response.sensitivity === "often" || response.sensitivity === "very",
+    pores: problems.includes("pores"),
+    peeling: problems.includes("dry-peeling"),
+    spots: problems.includes("pigment-spots") || problems.includes("acne-marks"),
+    blackheads: blackheadsAnswered && response.blackheads !== "no",
+    acneRed: response.acne === "red",
+    acneWhiteOrNone: response.acne === "white" || response.acne === "none",
+    anyAcne: problems.includes("acne") || (acneAnswered && response.acne !== "none"),
+    under14: response.age === "under-14",
+    over20: ageAnswered && response.age !== "under-14" && response.age !== "14-20",
+    shortRoutine: response.routineTime === "2-3-min",
+    longRoutine: response.routineTime === "10-min"
+  };
+}
+
+function getRoutine(answers) {
+  const response = answers || {};
+  let selectedRoutine = BASIC_ROUTINE;
+
+  if (response.skinType !== "normal") {
+    const flags = getFlags(response);
+    selectedRoutine = ROUTINE_SETS.find(routine =>
+      routine.needs.every(flag => flags[flag] === true)
+      && !routine.mustNot.some(flag => flags[flag] === true)
+    ) || BASIC_ROUTINE;
+  }
+
+  const products = selectedRoutine.products.map(productId => {
+    const product = PRODUCTS.find(item => item.id === productId);
+    if (!product) {
+      throw new Error(`Product ${productId} from routine ${selectedRoutine.id} was not found in PRODUCTS.`);
+    }
+    return product;
+  });
+
+  return {
+    id: selectedRoutine.id,
+    products,
+    missing: [...selectedRoutine.missing]
+  };
+}
+
 start();
