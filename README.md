@@ -1,34 +1,23 @@
-# Pura Perla starter kit
+# Pura Perla — Советник за нега на кожа
 
-Everything you need to start the Pura Perla Clean Skin Ritual Advisor (Module 3).
+Статична веб-апликација со прашалник од 16 прашања што предлага рутина од производите во `products.js`. Вклучува каталог со пребарување по име и филтрирање според колекција и пол. Одговорите се користат во тековната сесија и не се зачувуваат ниту испраќаат.
 
-## Start here
-1. Unzip this folder into your portfolio project (or open it as a new workspace in Antigravity).
-2. Read SPEC.md: what to build, the rules, and "Done when".
-3. Antigravity reads AGENTS.md by itself. It tells the agent how to help you.
-4. Open prompts.md and go step by step. Use Planning mode for the build steps.
-5. After each step: test in the browser, run /explain, then /commit.
+## Live URL
 
-## What's inside
-| File | What it is |
-|---|---|
-| SPEC.md | One-page spec. Paste it to the agent if it needs context. |
-| AGENTS.md | Rules the agent follows in this folder (plain JS, no innerHTML, small steps, explain). |
-| prompts.md | Copy-ready prompts, in order. |
-| .agents/workflows/ | Slash commands for Antigravity: /explain, /check, /commit. |
-| products.js | `PRODUCTS`: the 43 products from puraperla.mk, with a `gender` field. |
-| products.json | The same products as JSON. |
-| questions.js | `QUESTIONS`: the client's questions, gender and age first. |
-| rules.js | `FLAGS`, `ROUTINE_SETS`, `BASIC_ROUTINE`: the client's decision matrix. |
-| test-cases.js | `TEST_CASES` and `runTests(getRoutine)` to check your logic. |
-| data.js | `SAMPLE_WEATHER` for the optional weather tip. |
-| decision-matrix.md, test-cases.md, client-questions.md | The same data, easy to read. |
+`Додај Netlify URL тука по објавување.`
 
-Click through the decision matrix: https://pura-perla-answer-tree.vercel.app
+## Отворање локално
 
-## Good to know
-- Prices were copied from puraperla.mk on 2026-12-15 and can be outdated. The shop page is
-  always right. Show them as "ориентациона цена" next to the link, or leave them out.
-- `gender` does not change the routine. It is there for a catalogue filter or extras.
-- The weather tip and the catalogue are optional. One small, well-made extra makes your app stand out.
-- Don't edit products.js, questions.js, rules.js or test-cases.js. Your code goes in app.js.
+Отвори го `app.html` директно во прелистувач. Не се потребни npm, framework или build алатки.
+
+## Како работи `getRoutine` во 5 чекори
+
+1. Ако `skinType` е `normal`, избира `BASIC_ROUTINE`.
+2. Инаку, ги пресметува знаменцата од одговорите со `getFlags`.
+3. Го избира првиот сет чии `needs` се исполнети и чии `mustNot` не се исполнети.
+4. Ги претвора ID-јата на производите во целосни објекти од `PRODUCTS`.
+5. Ако нема соодветен сет, користи `BASIC_ROUTINE` и враќа `{ id, products, missing }`.
+
+## Проверка на рутините
+
+Отвори ги Developer Tools во прелистувачот и изврши `runTests(getRoutine)` во Console. Сите 14 тестови треба да поминат.
