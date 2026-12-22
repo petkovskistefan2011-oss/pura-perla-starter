@@ -1,3 +1,6 @@
+const answers = {};
+let currentQuestionIndex = 0;
+
 function start() {
   const app = document.getElementById("app");
   const welcome = document.createElement("section");
@@ -11,11 +14,157 @@ function start() {
   button.className = "start-button";
   button.type = "button";
   button.textContent = "Започни";
+  button.addEventListener("click", showQuestion);
 
   welcome.appendChild(heading);
   welcome.appendChild(description);
   welcome.appendChild(button);
   app.appendChild(welcome);
+}
+
+function showQuestion() {
+  const app = document.getElementById("app");
+  const question = QUESTIONS[currentQuestionIndex];
+  const screen = document.createElement("section");
+  const progress = document.createElement("p");
+  const group = document.createElement("p");
+  const heading = document.createElement("h1");
+  const options = document.createElement("div");
+  const validationMessage = document.createElement("p");
+  const actions = document.createElement("div");
+
+  app.textContent = "";
+  screen.className = "question-screen";
+  progress.className = "question-progress";
+  progress.textContent = `Прашање ${currentQuestionIndex + 1} од ${QUESTIONS.length}`;
+  group.className = "question-group";
+  group.textContent = question.group;
+  heading.className = "question-title";
+  heading.id = "question-title";
+  heading.textContent = question.text;
+  screen.setAttribute("aria-labelledby", heading.id);
+  options.className = "answer-list";
+  validationMessage.className = "validation-message";
+  validationMessage.setAttribute("aria-live", "polite");
+  actions.className = "question-actions";
+
+  question.options.forEach(option => {
+    const button = document.createElement("button");
+    const selected = question.multiple
+      ? Array.isArray(answers[question.id]) && answers[question.id].includes(option.value)
+      : answers[question.id] === option.value;
+
+    button.type = "button";
+    button.className = selected ? "answer-option is-selected" : "answer-option";
+    button.setAttribute("aria-pressed", String(selected));
+    button.textContent = option.label;
+    button.addEventListener("click", () => selectAnswer(question, option, button, validationMessage));
+    options.appendChild(button);
+  });
+
+  if (currentQuestionIndex > 0) {
+    const backButton = document.createElement("button");
+    backButton.type = "button";
+    backButton.className = "secondary-button";
+    backButton.textContent = "Назад";
+    backButton.addEventListener("click", () => {
+      currentQuestionIndex -= 1;
+      showQuestion();
+    });
+    actions.appendChild(backButton);
+  }
+
+  if (question.multiple) {
+    const continueButton = document.createElement("button");
+    continueButton.type = "button";
+    continueButton.className = "start-button continue-button";
+    continueButton.textContent = "Продолжи";
+    continueButton.addEventListener("click", () => {
+      const selectedAnswers = answers[question.id];
+      if (!Array.isArray(selectedAnswers) || selectedAnswers.length === 0) {
+        validationMessage.textContent = "Изберете барем една опција за да продолжите.";
+        return;
+      }
+      goToNextQuestion();
+    });
+    actions.appendChild(continueButton);
+  }
+
+  screen.appendChild(progress);
+  screen.appendChild(group);
+  screen.appendChild(heading);
+  screen.appendChild(options);
+  screen.appendChild(validationMessage);
+  screen.appendChild(actions);
+  app.appendChild(screen);
+}
+
+function selectAnswer(question, option, button, validationMessage) {
+  if (question.multiple) {
+    const selectedAnswers = answers[question.id] || [];
+    if (selectedAnswers.includes(option.value)) {
+      answers[question.id] = selectedAnswers.filter(value => value !== option.value);
+    } else {
+      answers[question.id] = [...selectedAnswers, option.value];
+    }
+
+    const selected = answers[question.id].includes(option.value);
+    button.className = selected ? "answer-option is-selected" : "answer-option";
+    button.setAttribute("aria-pressed", String(selected));
+    validationMessage.textContent = "";
+    return;
+  }
+
+  answers[question.id] = option.value;
+  if (question.id === "skinType" && option.value === "normal") {
+    showResult(answers);
+    return;
+  }
+  goToNextQuestion();
+}
+
+function goToNextQuestion() {
+  currentQuestionIndex += 1;
+  if (currentQuestionIndex === QUESTIONS.length) {
+    showResult(answers);
+    return;
+  }
+  showQuestion();
+}
+
+function showResult(currentAnswers) {
+  const app = document.getElementById("app");
+  const screen = document.createElement("section");
+  const heading = document.createElement("h1");
+  const description = document.createElement("p");
+
+  app.textContent = "";
+  screen.className = "result-screen";
+  heading.textContent = currentAnswers.skinType === "normal"
+    ? "Основна рутина"
+    : "Прашалникот е завршен";
+  screen.appendChild(heading);
+
+  if (currentAnswers.skinType === "normal") {
+    const productList = document.createElement("ul");
+    description.textContent = "Основната рутина за нормална кожа ги вклучува овие производи:";
+    screen.appendChild(description);
+    BASIC_ROUTINE.products.forEach(productId => {
+      const product = PRODUCTS.find(item => item.id === productId);
+      if (!product) {
+        throw new Error(`Product ${productId} from BASIC_ROUTINE was not found in PRODUCTS.`);
+      }
+      const listItem = document.createElement("li");
+      listItem.textContent = product.name;
+      productList.appendChild(listItem);
+    });
+    screen.appendChild(productList);
+  } else {
+    description.textContent = "Вашите одговори се внесени.";
+    screen.appendChild(description);
+  }
+
+  app.appendChild(screen);
 }
 
 start();
