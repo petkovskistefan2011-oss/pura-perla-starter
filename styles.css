@@ -63,6 +63,16 @@ body {
   gap: 1.5rem;
 }
 
+.welcome-intro {
+  display: grid;
+  align-content: start;
+  gap: 1.5rem;
+}
+
+.welcome-catalogue {
+  min-width: 0;
+}
+
 .welcome-screen h1,
 .result-screen > h1 {
   margin: 0 0 1rem;
@@ -358,8 +368,9 @@ body {
 
 @media (min-width: 768px) {
   .welcome-screen {
-    grid-template-columns: minmax(0, 1.5fr) minmax(13rem, 1fr);
-    align-items: center;
+    width: 100%;
+    grid-template-columns: minmax(16rem, 0.9fr) minmax(0, 1.1fr);
+    align-items: start;
     gap: 2rem;
   }
 
@@ -371,6 +382,11 @@ body {
   .catalogue-controls {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: end;
+  }
+
+  .welcome-catalogue .catalogue-controls,
+  .welcome-catalogue .result-product-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .result-product-grid {

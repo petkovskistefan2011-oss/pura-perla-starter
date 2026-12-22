@@ -4,6 +4,7 @@ let currentQuestionIndex = 0;
 function start() {
   const app = document.getElementById("app");
   const welcome = document.createElement("section");
+  const welcomeIntro = document.createElement("div");
   const welcomeCopy = document.createElement("div");
   const welcomeActions = document.createElement("div");
   const heading = document.createElement("h1");
@@ -13,6 +14,7 @@ function start() {
 
   app.textContent = "";
   welcome.className = "welcome-screen";
+  welcomeIntro.className = "welcome-intro";
   welcomeCopy.className = "welcome-copy";
   welcomeActions.className = "welcome-actions";
   heading.textContent = "Советник за ритуал за нега на кожа";
@@ -30,8 +32,10 @@ function start() {
   welcomeCopy.appendChild(description);
   welcomeActions.appendChild(button);
   welcomeActions.appendChild(catalogueButton);
-  welcome.appendChild(welcomeCopy);
-  welcome.appendChild(welcomeActions);
+  welcomeIntro.appendChild(welcomeCopy);
+  welcomeIntro.appendChild(welcomeActions);
+  welcome.appendChild(welcomeIntro);
+  welcome.appendChild(createCataloguePanel(false));
   app.appendChild(welcome);
 }
 
@@ -224,6 +228,11 @@ function createProductCard(product) {
 
 function showCatalogue() {
   const app = document.getElementById("app");
+  app.textContent = "";
+  app.appendChild(createCataloguePanel(true));
+}
+
+function createCataloguePanel(showBackButton) {
   const screen = document.createElement("section");
   const heading = document.createElement("h1");
   const controls = document.createElement("div");
@@ -237,10 +246,10 @@ function showCatalogue() {
   const genderLabel = document.createElement("label");
   const genderSelect = document.createElement("select");
   const productGrid = document.createElement("div");
-  const backButton = document.createElement("button");
 
-  app.textContent = "";
-  screen.className = "catalogue-screen";
+  screen.className = showBackButton
+    ? "catalogue-screen"
+    : "catalogue-screen welcome-catalogue";
   heading.textContent = "Каталог";
   controls.className = "catalogue-controls";
   searchField.className = "catalogue-field";
@@ -278,10 +287,6 @@ function showCatalogue() {
   controls.appendChild(collectionField);
   controls.appendChild(genderField);
   productGrid.className = "result-product-grid";
-  backButton.type = "button";
-  backButton.className = "secondary-button catalogue-back";
-  backButton.textContent = "Назад";
-  backButton.addEventListener("click", start);
 
   const updateCatalogue = () => renderCatalogueProducts(
     searchInput.value,
@@ -296,9 +301,16 @@ function showCatalogue() {
   screen.appendChild(heading);
   screen.appendChild(controls);
   screen.appendChild(productGrid);
-  screen.appendChild(backButton);
-  app.appendChild(screen);
+  if (showBackButton) {
+    const backButton = document.createElement("button");
+    backButton.type = "button";
+    backButton.className = "secondary-button catalogue-back";
+    backButton.textContent = "Назад";
+    backButton.addEventListener("click", start);
+    screen.appendChild(backButton);
+  }
   updateCatalogue();
+  return screen;
 }
 
 function addSelectOption(select, value, label) {
