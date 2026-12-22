@@ -1,47 +1,16 @@
 const answers = {};
 let currentQuestionIndex = 0;
+let cataloguePanel = null;
 
 function start() {
-  const app = document.getElementById("app");
-  const welcome = document.createElement("section");
-  const welcomeIntro = document.createElement("div");
-  const welcomeCopy = document.createElement("div");
-  const welcomeActions = document.createElement("div");
-  const heading = document.createElement("h1");
-  const description = document.createElement("p");
-  const button = document.createElement("button");
-  const catalogueButton = document.createElement("button");
-
-  app.textContent = "";
-  welcome.className = "welcome-screen";
-  welcomeIntro.className = "welcome-intro";
-  welcomeCopy.className = "welcome-copy";
-  welcomeActions.className = "welcome-actions";
-  heading.textContent = "Советник за ритуал за нега на кожа";
-  description.textContent = "Одговорете на неколку прашања и откријте предлог за нега со производи на Pura Perla.";
-  button.className = "start-button";
-  button.type = "button";
-  button.textContent = "Започни";
-  button.addEventListener("click", showQuestion);
-  catalogueButton.className = "secondary-button catalogue-button";
-  catalogueButton.type = "button";
-  catalogueButton.textContent = "Каталог";
-  catalogueButton.addEventListener("click", showCatalogue);
-
-  welcomeCopy.appendChild(heading);
-  welcomeCopy.appendChild(description);
-  welcomeActions.appendChild(button);
-  welcomeActions.appendChild(catalogueButton);
-  welcomeIntro.appendChild(welcomeCopy);
-  welcomeIntro.appendChild(welcomeActions);
-  welcome.appendChild(welcomeIntro);
-  welcome.appendChild(createCataloguePanel(false));
-  app.appendChild(welcome);
+  currentQuestionIndex = 0;
+  showQuestion();
 }
 
 function showQuestion() {
   const app = document.getElementById("app");
   const question = QUESTIONS[currentQuestionIndex];
+  const layout = document.createElement("div");
   const screen = document.createElement("section");
   const progress = document.createElement("p");
   const group = document.createElement("p");
@@ -51,6 +20,7 @@ function showQuestion() {
   const actions = document.createElement("div");
 
   app.textContent = "";
+  layout.className = "advisor-layout";
   screen.className = "question-screen";
   progress.className = "question-progress";
   progress.textContent = `Прашање ${currentQuestionIndex + 1} од ${QUESTIONS.length}`;
@@ -113,7 +83,12 @@ function showQuestion() {
   screen.appendChild(options);
   screen.appendChild(validationMessage);
   screen.appendChild(actions);
-  app.appendChild(screen);
+  if (!cataloguePanel) {
+    cataloguePanel = createCataloguePanel();
+  }
+  layout.appendChild(screen);
+  layout.appendChild(cataloguePanel);
+  app.appendChild(layout);
 }
 
 function selectAnswer(question, option, button, validationMessage) {
@@ -226,13 +201,7 @@ function createProductCard(product) {
   return card;
 }
 
-function showCatalogue() {
-  const app = document.getElementById("app");
-  app.textContent = "";
-  app.appendChild(createCataloguePanel(true));
-}
-
-function createCataloguePanel(showBackButton) {
+function createCataloguePanel() {
   const screen = document.createElement("section");
   const heading = document.createElement("h1");
   const controls = document.createElement("div");
@@ -247,9 +216,7 @@ function createCataloguePanel(showBackButton) {
   const genderSelect = document.createElement("select");
   const productGrid = document.createElement("div");
 
-  screen.className = showBackButton
-    ? "catalogue-screen"
-    : "catalogue-screen welcome-catalogue";
+  screen.className = "catalogue-screen advisor-catalogue";
   heading.textContent = "Каталог";
   controls.className = "catalogue-controls";
   searchField.className = "catalogue-field";
@@ -301,14 +268,6 @@ function createCataloguePanel(showBackButton) {
   screen.appendChild(heading);
   screen.appendChild(controls);
   screen.appendChild(productGrid);
-  if (showBackButton) {
-    const backButton = document.createElement("button");
-    backButton.type = "button";
-    backButton.className = "secondary-button catalogue-back";
-    backButton.textContent = "Назад";
-    backButton.addEventListener("click", start);
-    screen.appendChild(backButton);
-  }
   updateCatalogue();
   return screen;
 }

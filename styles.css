@@ -47,7 +47,6 @@ body {
   padding: clamp(2rem, 5vw, 4rem) 0;
 }
 
-.welcome-screen,
 .question-screen,
 .result-screen {
   width: min(100%, 46rem);
@@ -57,28 +56,23 @@ body {
   background: #fff;
 }
 
-.welcome-screen {
+.advisor-layout {
   display: grid;
-  gap: 1.5rem;
+  align-items: start;
+  gap: 1rem;
 }
 
-.welcome-intro {
-  display: grid;
-  align-content: start;
-  gap: 1.5rem;
-}
-
-.welcome-catalogue {
+.advisor-catalogue {
   min-width: 0;
   padding: 0.5rem;
 }
 
-.welcome-catalogue > h1 {
+.advisor-catalogue > h1 {
   margin-bottom: 0.5rem;
   font-size: 1.25rem;
 }
 
-.welcome-catalogue .result-product-grid {
+.advisor-catalogue .result-product-grid {
   display: flex;
   gap: 0.5rem;
   overflow-x: auto;
@@ -90,31 +84,30 @@ body {
   scrollbar-width: thin;
 }
 
-.welcome-catalogue .product-card {
+.advisor-catalogue .product-card {
   flex: 0 0 16rem;
   padding: 0.75rem;
   scroll-snap-align: start;
 }
 
-.welcome-catalogue .product-card h2 {
+.advisor-catalogue .product-card h2 {
   margin-bottom: 0.35rem;
   font-size: 0.9rem;
   line-height: 1.25;
 }
 
-.welcome-catalogue .product-card p {
+.advisor-catalogue .product-card p {
   margin-bottom: 0.35rem;
   font-size: 0.78rem;
   line-height: 1.3;
 }
 
-.welcome-catalogue .product-card a {
+.advisor-catalogue .product-card a {
   min-height: 2rem;
   padding: 0.3rem 0;
   font-size: 0.8rem;
 }
 
-.welcome-screen h1,
 .result-screen > h1 {
   margin: 0 0 1rem;
   color: var(--color-heading);
@@ -124,15 +117,9 @@ body {
   text-align: center;
 }
 
-.welcome-copy > p,
 .result-screen > p:first-of-type {
   color: var(--color-muted);
   text-align: center;
-}
-
-.welcome-actions {
-  display: grid;
-  gap: 0.75rem;
 }
 
 .start-button {
@@ -153,10 +140,6 @@ body {
   border-color: var(--color-orange);
   background: var(--color-orange);
   color: var(--color-text);
-}
-
-.catalogue-button {
-  margin-top: 0;
 }
 
 .start-button:focus-visible,
@@ -408,26 +391,8 @@ body {
 }
 
 @media (min-width: 768px) {
-  .welcome-screen {
-    width: 100%;
-    padding: 0.75rem;
-    grid-template-columns: minmax(16rem, 0.9fr) minmax(0, 1.1fr);
-    align-items: start;
-    gap: 1.25rem;
-  }
-
-  .welcome-intro {
-    gap: 1rem;
-  }
-
-  .welcome-actions {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.5rem;
-  }
-
-  .welcome-copy h1,
-  .welcome-copy > p {
-    text-align: left;
+  .advisor-layout {
+    grid-template-columns: minmax(0, 1.45fr) minmax(16rem, 1fr);
   }
 
   .catalogue-controls {
@@ -435,18 +400,18 @@ body {
     align-items: end;
   }
 
-  .welcome-catalogue .catalogue-controls {
+  .advisor-catalogue .catalogue-controls {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.5rem;
   }
 
-  .welcome-catalogue .catalogue-field label {
+  .advisor-catalogue .catalogue-field label {
     font-size: 0.8rem;
     line-height: 1.25;
   }
 
-  .welcome-catalogue .catalogue-field input,
-  .welcome-catalogue .catalogue-field select {
+  .advisor-catalogue .catalogue-field input,
+  .advisor-catalogue .catalogue-field select {
     min-height: 2.75rem;
     padding: 0.4rem;
     font-size: 0.8rem;
