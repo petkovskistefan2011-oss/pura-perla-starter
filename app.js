@@ -4,6 +4,8 @@ let currentQuestionIndex = 0;
 function start() {
   const app = document.getElementById("app");
   const welcome = document.createElement("section");
+  const welcomeCopy = document.createElement("div");
+  const welcomeActions = document.createElement("div");
   const heading = document.createElement("h1");
   const description = document.createElement("p");
   const button = document.createElement("button");
@@ -11,6 +13,8 @@ function start() {
 
   app.textContent = "";
   welcome.className = "welcome-screen";
+  welcomeCopy.className = "welcome-copy";
+  welcomeActions.className = "welcome-actions";
   heading.textContent = "Советник за ритуал за нега на кожа";
   description.textContent = "Одговорете на неколку прашања и откријте предлог за нега со производи на Pura Perla.";
   button.className = "start-button";
@@ -22,10 +26,12 @@ function start() {
   catalogueButton.textContent = "Каталог";
   catalogueButton.addEventListener("click", showCatalogue);
 
-  welcome.appendChild(heading);
-  welcome.appendChild(description);
-  welcome.appendChild(button);
-  welcome.appendChild(catalogueButton);
+  welcomeCopy.appendChild(heading);
+  welcomeCopy.appendChild(description);
+  welcomeActions.appendChild(button);
+  welcomeActions.appendChild(catalogueButton);
+  welcome.appendChild(welcomeCopy);
+  welcome.appendChild(welcomeActions);
   app.appendChild(welcome);
 }
 

@@ -58,6 +58,11 @@ body {
   background: #fff;
 }
 
+.welcome-screen {
+  display: grid;
+  gap: 1.5rem;
+}
+
 .welcome-screen h1,
 .result-screen > h1 {
   margin: 0 0 1rem;
@@ -68,10 +73,15 @@ body {
   text-align: center;
 }
 
-.welcome-screen > p,
+.welcome-copy > p,
 .result-screen > p:first-of-type {
   color: var(--color-muted);
   text-align: center;
+}
+
+.welcome-actions {
+  display: grid;
+  gap: 0.75rem;
 }
 
 .start-button {
@@ -95,7 +105,7 @@ body {
 }
 
 .catalogue-button {
-  margin-top: 0.75rem;
+  margin-top: 0;
 }
 
 .start-button:focus-visible,
@@ -347,6 +357,17 @@ body {
 }
 
 @media (min-width: 768px) {
+  .welcome-screen {
+    grid-template-columns: minmax(0, 1.5fr) minmax(13rem, 1fr);
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .welcome-copy h1,
+  .welcome-copy > p {
+    text-align: left;
+  }
+
   .catalogue-controls {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: end;
