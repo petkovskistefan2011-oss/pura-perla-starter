@@ -8,6 +8,7 @@ function start() {
   const description = document.createElement("p");
   const button = document.createElement("button");
 
+  app.textContent = "";
   welcome.className = "welcome-screen";
   heading.textContent = "Советник за ритуал за нега на кожа";
   description.textContent = "Одговорете на неколку прашања и откријте предлог за нега со производи на Pura Perla.";
@@ -134,37 +135,83 @@ function goToNextQuestion() {
 
 function showResult(currentAnswers) {
   const app = document.getElementById("app");
+  const routine = getRoutine(currentAnswers);
   const screen = document.createElement("section");
   const heading = document.createElement("h1");
   const description = document.createElement("p");
+  const productGrid = document.createElement("div");
+  const disclaimer = document.createElement("p");
+  const restartButton = document.createElement("button");
 
   app.textContent = "";
   screen.className = "result-screen";
   heading.textContent = currentAnswers.skinType === "normal"
     ? "Основна рутина"
-    : "Прашалникот е завршен";
+    : "Вашата рутина за нега";
+  description.textContent = "Предлогот е составен според вашите одговори.";
+  productGrid.className = "result-product-grid";
   screen.appendChild(heading);
+  screen.appendChild(description);
 
-  if (currentAnswers.skinType === "normal") {
-    const productList = document.createElement("ul");
-    description.textContent = "Основната рутина за нормална кожа ги вклучува овие производи:";
-    screen.appendChild(description);
-    BASIC_ROUTINE.products.forEach(productId => {
-      const product = PRODUCTS.find(item => item.id === productId);
-      if (!product) {
-        throw new Error(`Product ${productId} from BASIC_ROUTINE was not found in PRODUCTS.`);
-      }
-      const listItem = document.createElement("li");
-      listItem.textContent = product.name;
-      productList.appendChild(listItem);
-    });
-    screen.appendChild(productList);
-  } else {
-    description.textContent = "Вашите одговори се внесени.";
-    screen.appendChild(description);
+  routine.products.forEach(product => {
+    const card = document.createElement("article");
+    const name = document.createElement("h2");
+    const collection = document.createElement("p");
+    const price = document.createElement("p");
+    const link = document.createElement("a");
+
+    card.className = "product-card";
+    name.textContent = product.name;
+    collection.textContent = `Колекција: ${product.collection}`;
+    price.textContent = `ориентациона цена: ${product.price} ден.`;
+    link.href = product.url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = "Види на puraperla.mk";
+
+    card.appendChild(name);
+    card.appendChild(collection);
+    card.appendChild(price);
+
+    if (!product.inStock) {
+      const stock = document.createElement("p");
+      stock.className = "stock-status";
+      stock.textContent = "Нема на залиха";
+      card.appendChild(stock);
+    }
+
+    card.appendChild(link);
+    productGrid.appendChild(card);
+  });
+
+  screen.appendChild(productGrid);
+
+  if (routine.missing.length > 0) {
+    const missingNote = document.createElement("p");
+    missingNote.className = "missing-note";
+    missingNote.textContent = `Во продавницата недостасува: ${routine.missing.join(", ")}.`;
+    screen.appendChild(missingNote);
   }
 
+  disclaimer.className = "disclaimer";
+  disclaimer.textContent = "Овој советник дава општи предлози за нега, не медицински совет. За проблеми со кожата, консултирајте дерматолог.";
+  screen.appendChild(disclaimer);
+
+  restartButton.type = "button";
+  restartButton.className = "start-button restart-button";
+  restartButton.textContent = "Почни одново";
+  restartButton.addEventListener("click", resetAdvisor);
+  screen.appendChild(restartButton);
+
   app.appendChild(screen);
+}
+
+function resetAdvisor() {
+  Object.keys(answers).forEach(key => {
+    delete answers[key];
+  });
+  currentQuestionIndex = 0;
+  start();
 }
 
 function getFlags(answers) {
